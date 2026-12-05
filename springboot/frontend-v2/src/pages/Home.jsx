@@ -1,25 +1,172 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  ShoppingBag,
+  UserRound,
+  Menu,
+  Truck,
+  ShieldCheck,
+  Sprout,
+  MapPin,
+  Star,
+} from "lucide-react";
+import "./Home.css";
 
-const Home = () => {
+const slides = [
+  {
+    eyebrow: "FRESHNESS YOU CAN TRUST",
+    title: "Fresh from the farm,\nstraight to your home.",
+    description: "Discover seasonal fruits and vegetables grown with care by farmers near you.",
+    image:
+      "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=90",
+    button: "Explore fresh produce",
+    target: "#categories",
+  },
+  {
+    eyebrow: "SUPPORT LOCAL FARMERS",
+    title: "Know your farmer.\nLove your food.",
+    description: "Build a closer connection with the people who grow the food on your table.",
+    image:
+      "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=90",
+    button: "Meet our farmers",
+    target: "#farmers",
+  },
+  {
+    eyebrow: "GOOD FOOD, GOOD CHOICES",
+    title: "A healthier basket\nstarts at the farm.",
+    description: "Shop a colourful range of fresh produce and make every meal count.",
+    image:
+      "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=1800&q=90",
+    button: "Discover the collection",
+    target: "#products",
+  },
+];
+
+const categories = [
+  { name: "Fresh fruits", detail: "Naturally sweet picks", image: "https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=700&q=85" },
+  { name: "Vegetables", detail: "Fresh from the fields", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=700&q=85" },
+  { name: "Leafy greens", detail: "A fresh start", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=700&q=85" },
+  { name: "Grains & pulses", detail: "Everyday essentials", image: "https://images.unsplash.com/photo-1518843875459-f738682238a6?auto=format&fit=crop&w=700&q=85" },
+];
+
+const products = [
+  { name: "Fresh red tomatoes", type: "Vegetables", price: "Explore price", image: "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=800&q=85", tag: "Farm fresh" },
+  { name: "Seasonal oranges", type: "Fruits", price: "Explore price", image: "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=800&q=85", tag: "In season" },
+  { name: "Green broccoli", type: "Vegetables", price: "Explore price", image: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=crop&w=800&q=85", tag: "Fresh pick" },
+  { name: "Farm fresh carrots", type: "Vegetables", price: "Explore price", image: "https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=800&q=85", tag: "Popular" },
+];
+
+function Home() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % slides.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const goToSlide = (direction) => {
+    setActiveSlide((current) => (current + direction + slides.length) % slides.length);
+  };
+
+  const slide = slides[activeSlide];
+
   return (
-    <div className="home">
-      <h1>Farmers Registration Portal</h1>
-      <div className="home-buttons">
-        <Link to="/register" className="btn btn-primary">
-          New Registration
-        </Link>
-        <Link to="/signup" className="btn btn-secondary">
-          User Sign Up
-        </Link>
-        <Link to="/login" className="btn btn-secondary">
-          Login
-        </Link>
-        <Link to="/registration-status" className="btn btn-primary">
-          Check Registration Status
-        </Link>
-      </div>
-    </div>
+    <main className="fc-site">
+      <div className="fc-announcement">Fresh harvest, fair prices, stronger communities.</div>
+
+      <header className="fc-header">
+        <div className="fc-header-inner">
+          <button className="fc-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+            <Menu size={21} /> <span>Menu</span>
+          </button>
+
+          <form className="fc-search" onSubmit={(event) => { event.preventDefault(); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
+            <Search size={19} />
+            <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search fruits, vegetables..." aria-label="Search products" />
+          </form>
+
+          <Link to="/" className="fc-brand" aria-label="HarvNest home">
+            <span className="fc-brand-mark"><Sprout size={27} strokeWidth={1.9} /></span>
+            <span>Harv<span>Nest</span></span>
+          </Link>
+
+          <nav className="fc-header-actions">
+            <Link to="/login" className="fc-icon-link" aria-label="Login"><UserRound size={22} /><span>Login</span></Link>
+            <a href="#products" className="fc-icon-link" aria-label="Shop products"><ShoppingBag size={22} /><span>Shop</span></a>
+          </nav>
+        </div>
+        {menuOpen && (
+          <div className="fc-menu-panel">
+            <a href="#categories" onClick={() => setMenuOpen(false)}>Shop by category</a>
+            <a href="#products" onClick={() => setMenuOpen(false)}>Explore products</a>
+            <a href="#farmers" onClick={() => setMenuOpen(false)}>Our farmers</a>
+            <Link to="/register" onClick={() => setMenuOpen(false)}>Join as a farmer</Link>
+            <Link to="/registration-status" onClick={() => setMenuOpen(false)}>Registration status</Link>
+          </div>
+        )}
+      </header>
+
+      <section className="fc-hero" aria-label="Featured seasonal produce">
+        <div className="fc-hero-image" style={{ backgroundImage: `url('${slide.image}')` }} key={activeSlide} />
+        <div className="fc-hero-shade" />
+        <div className="fc-hero-content" key={`content-${activeSlide}`}>
+          <span className="fc-eyebrow">{slide.eyebrow}</span>
+          <h1>{slide.title.split("\n").map((line, index) => <span key={index}>{line}<br /></span>)}</h1>
+          <p>{slide.description}</p>
+          <a className="fc-primary-button" href={slide.target}>{slide.button}<ArrowRight size={18} /></a>
+        </div>
+        <div className="fc-slider-controls">
+          <button onClick={() => goToSlide(-1)} aria-label="Previous slide"><ChevronLeft size={20} /></button>
+          <button onClick={() => goToSlide(1)} aria-label="Next slide"><ChevronRight size={20} /></button>
+        </div>
+        <div className="fc-slider-dots">
+          {slides.map((item, index) => <button key={item.eyebrow} className={index === activeSlide ? "active" : ""} onClick={() => setActiveSlide(index)} aria-label={`Go to slide ${index + 1}`} />)}
+        </div>
+      </section>
+
+      <section className="fc-benefits" aria-label="HarvNest benefits">
+        <div><span className="fc-benefit-icon"><Sprout /></span><span><strong>Grown with care</strong><small>From local farms</small></span></div>
+        <div><span className="fc-benefit-icon"><ShieldCheck /></span><span><strong>Trusted farmers</strong><small>Know where it comes from</small></span></div>
+        <div><span className="fc-benefit-icon"><Truck /></span><span><strong>Convenient ordering</strong><small>Freshness made simple</small></span></div>
+      </section>
+
+      <section className="fc-section" id="categories">
+        <div className="fc-section-heading"><div><span className="fc-eyebrow fc-eyebrow-green">WHAT ARE YOU LOOKING FOR?</span><h2>Shop by category</h2><p>Explore the goodness grown by our farming community.</p></div><a href="#products" className="fc-text-link">View all products <ArrowRight size={17} /></a></div>
+        <div className="fc-category-grid">
+          {categories.map((category) => <a className="fc-category-card" href="#products" key={category.name}><img src={category.image} alt={category.name} loading="lazy" /><div><h3>{category.name}</h3><p>{category.detail}</p></div><span className="fc-round-arrow"><ArrowRight size={17} /></span></a>)}
+        </div>
+      </section>
+
+      <section className="fc-products-section" id="products">
+        <div className="fc-section">
+          <div className="fc-section-heading"><div><span className="fc-eyebrow fc-eyebrow-green">PICKED FOR YOU</span><h2>Fresh from the farms</h2><p>A glimpse of the produce you can discover on HarvNest.</p></div><span className="fc-products-note">Product catalogue connects to your existing backend later.</span></div>
+          <div className="fc-product-grid">
+            {products.filter((product) => `${product.name} ${product.type}`.toLowerCase().includes(searchTerm.toLowerCase())).map((product) => <article className="fc-product-card" key={product.name}><div className="fc-product-image"><img src={product.image} alt={product.name} loading="lazy" /><span>{product.tag}</span><span className="fc-product-arrow" aria-hidden="true"><ArrowRight size={17} /></span></div><div className="fc-product-info"><small>{product.type}</small><h3>{product.name}</h3><div className="fc-product-bottom"><strong>{product.price}</strong><span><Star size={14} fill="currentColor" /> Fresh pick</span></div></div></article>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="fc-farmer-feature" id="farmers">
+        <div className="fc-farmer-photo" />
+        <div className="fc-farmer-copy"><span className="fc-eyebrow fc-eyebrow-green">GROW WITH US</span><h2>Every farmer has a story. Help it reach more homes.</h2><p>HarvNest brings farmers and customers closer. Create your farmer profile and showcase the produce you grow.</p><Link to="/register" className="fc-primary-button">Register as a farmer <ArrowRight size={18} /></Link></div>
+      </section>
+
+      <section className="fc-how-it-works">
+        <div className="fc-section-heading centered"><div><span className="fc-eyebrow fc-eyebrow-green">SIMPLE & DIRECT</span><h2>Good food in three simple steps</h2><p>A better connection between the farm and your family.</p></div></div>
+        <div className="fc-steps-grid"><div><span>01</span><MapPin /><h3>Discover</h3><p>Explore fresh produce and the farmers behind it.</p></div><div><span>02</span><ShoppingBag /><h3>Choose</h3><p>Select the products that are right for your home.</p></div><div><span>03</span><Truck /><h3>Order</h3><p>Place your order through the customer experience.</p></div></div>
+      </section>
+
+      <footer className="fc-footer"><div className="fc-footer-main"><div className="fc-footer-brand"><Link to="/" className="fc-brand"><span className="fc-brand-mark"><Sprout size={26} strokeWidth={1.9} /></span><span>Harv<span>Nest</span></span></Link><p>Bringing farmers and customers closer, one harvest at a time.</p></div><div><h4>Explore</h4><a href="#categories">Categories</a><a href="#products">Fresh produce</a><a href="#farmers">Our farmers</a></div><div><h4>For farmers</h4><Link to="/register">Register as a farmer</Link><Link to="/registration-status">Check application status</Link><Link to="/login">Login</Link></div><div><h4>Account</h4><Link to="/signup">Create an account</Link><Link to="/login">Login</Link></div></div><div className="fc-footer-bottom"><span>© {new Date().getFullYear()} HarvNest. All rights reserved.</span><span>Grown with care. Shared with trust.</span></div></footer>
+    </main>
   );
-};
+}
 
 export default Home;
