@@ -12,8 +12,8 @@ import {
   ShieldCheck,
   Sprout,
   MapPin,
-  Star,
 } from "lucide-react";
+import { getCatalogProducts, getCatalogProductImageUrl } from "../services/api";
 import "./Home.css";
 
 const slides = [
@@ -53,17 +53,30 @@ const categories = [
   { name: "Grains & pulses", detail: "Everyday essentials", image: "https://images.unsplash.com/photo-1518843875459-f738682238a6?auto=format&fit=crop&w=700&q=85" },
 ];
 
-const products = [
-  { name: "Fresh red tomatoes", type: "Vegetables", price: "Explore price", image: "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=800&q=85", tag: "Farm fresh" },
-  { name: "Seasonal oranges", type: "Fruits", price: "Explore price", image: "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=800&q=85", tag: "In season" },
-  { name: "Green broccoli", type: "Vegetables", price: "Explore price", image: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=crop&w=800&q=85", tag: "Fresh pick" },
-  { name: "Farm fresh carrots", type: "Vegetables", price: "Explore price", image: "https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=800&q=85", tag: "Popular" },
-];
-
 function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [catalogProducts, setCatalogProducts] = useState([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState("");
+
+  useEffect(() => {
+    let isCurrent = true;
+    getCatalogProducts()
+      .then((items) => {
+        if (isCurrent) setCatalogProducts(items);
+      })
+      .catch((error) => {
+        if (isCurrent) setCatalogError(error.message || "Marketplace products are unavailable right now.");
+      })
+      .finally(() => {
+        if (isCurrent) setCatalogLoading(false);
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -75,6 +88,19 @@ function Home() {
   const goToSlide = (direction) => {
     setActiveSlide((current) => (current + direction + slides.length) % slides.length);
   };
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const visibleProducts = catalogProducts.filter((product) => {
+    const searchable = [
+      product.name,
+      product.description,
+      product.category,
+      product.productType,
+      product.sellerCity,
+      product.sellerState,
+    ].filter(Boolean).join(" ").toLowerCase();
+    return searchable.includes(normalizedSearch);
+  });
 
   const slide = slides[activeSlide];
 
@@ -147,10 +173,40 @@ function Home() {
 
       <section className="fc-products-section" id="products">
         <div className="fc-section">
-          <div className="fc-section-heading"><div><span className="fc-eyebrow fc-eyebrow-green">PICKED FOR YOU</span><h2>Fresh from the farms</h2><p>A glimpse of the produce you can discover on HarvNest.</p></div><span className="fc-products-note">Product catalogue connects to your existing backend later.</span></div>
-          <div className="fc-product-grid">
-            {products.filter((product) => `${product.name} ${product.type}`.toLowerCase().includes(searchTerm.toLowerCase())).map((product) => <article className="fc-product-card" key={product.name}><div className="fc-product-image"><img src={product.image} alt={product.name} loading="lazy" /><span>{product.tag}</span><span className="fc-product-arrow" aria-hidden="true"><ArrowRight size={17} /></span></div><div className="fc-product-info"><small>{product.type}</small><h3>{product.name}</h3><div className="fc-product-bottom"><strong>{product.price}</strong><span><Star size={14} fill="currentColor" /> Fresh pick</span></div></div></article>)}
-          </div>
+          <div className="fc-section-heading"><div><span className="fc-eyebrow fc-eyebrow-green">PICKED FOR YOU</span><h2>Fresh from the farms</h2><p>Explore products currently listed by farmers on HarvNest.</p></div><span className="fc-products-note">Live marketplace · {catalogProducts.length} listing{catalogProducts.length === 1 ? "" : "s"}</span></div>
+          {catalogLoading ? (
+            <div className="fc-catalog-state" role="status"><span className="fc-loading-dot" /> Loading fresh listings from the marketplace…</div>
+          ) : catalogError ? (
+            <div className="fc-catalog-state fc-catalog-error"><strong>We couldn't load the marketplace.</strong><span>{catalogError}</span><small>Make sure the Spring Boot backend is running, then refresh this page.</small></div>
+          ) : visibleProducts.length === 0 ? (
+            <div className="fc-catalog-state"><strong>{catalogProducts.length === 0 ? "No products listed yet" : "No matching products found"}</strong><span>{catalogProducts.length === 0 ? "When farmers publish products, they will appear here automatically." : "Try another product name, category or location."}</span></div>
+          ) : (
+            <div className="fc-product-grid">
+              {visibleProducts.slice(0, 8).map((product) => {
+                const imageUrl = getCatalogProductImageUrl(product);
+                const hasPrice = product.price !== null && product.price !== undefined && product.price !== "";
+                const price = Number(product.price);
+                const quantity = Number(product.quantity);
+                const location = [product.sellerCity, product.sellerState].filter(Boolean).join(", ");
+                return (
+                  <article className="fc-product-card" key={product.productId}>
+                    <div className="fc-product-image">
+                      {imageUrl ? <img src={imageUrl} alt={product.name} loading="lazy" /> : <div className="fc-product-image-placeholder"><Sprout size={34} /><span>Farm fresh</span></div>}
+                      <span>{Number.isFinite(quantity) && quantity > 0 ? "Available" : "Check availability"}</span>
+                    </div>
+                    <div className="fc-product-info">
+                      <small>{product.productType || product.category || "Farm produce"}</small>
+                      <h3>{product.name}</h3>
+                      <div className="fc-product-bottom">
+                        <strong>{hasPrice && Number.isFinite(price) ? `₹${price.toLocaleString("en-IN")} / ${product.unit || "unit"}` : "Price on request"}</strong>
+                        <span>{location || "Local farmer"}</span>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

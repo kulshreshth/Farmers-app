@@ -1,16 +1,29 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig, loadEnv } from "vite";
+import { fileURLToPath } from "node:url";
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
+const envDir = fileURLToPath(new URL("..", import.meta.url));
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, envDir, "");
+
+  if (!env.BASE_API) {
+    throw new Error("BASE_API must be set in the project-root .env file.");
+  }
+
+  return {
+    plugins: [react(), tailwindcss()],
+    envDir,
+    envPrefix: ["VITE_", "BASE_"],
+    server: {
+      port: 5173,
+      proxy: {
+        "/api": {
+          target: env.BASE_API,
+          changeOrigin: true,
+        },
       },
     },
-  },
-})
+  };
+});
